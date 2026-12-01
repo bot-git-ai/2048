@@ -795,20 +795,34 @@ mod tests {
     #[test]
     fn directions_come_from_the_key_table() {
         for (key, expected) in [
+            // The arrow spellings are exact: the UI layer passes the key as
+            // it arrived (after trying the shortcuts), and lowercasing first
+            // turned "ArrowLeft" into "arrowleft" — arrows dead while WASD
+            // played (2026-12-01, found by playing the installed app).
             ("ArrowLeft", Direction::Left),
+            ("ArrowRight", Direction::Right),
+            ("ArrowUp", Direction::Up),
+            ("ArrowDown", Direction::Down),
             ("a", Direction::Left),
             ("h", Direction::Left),
-            ("ArrowRight", Direction::Right),
             ("d", Direction::Right),
             ("l", Direction::Right),
-            ("ArrowUp", Direction::Up),
             ("w", Direction::Up),
             ("k", Direction::Up),
-            ("ArrowDown", Direction::Down),
             ("s", Direction::Down),
             ("j", Direction::Down),
         ] {
             assert_eq!(Direction::from_key(key), Some(expected), "{key}");
+        }
+        // A lowercased arrow name must NOT match: it is what the UI's
+        // lowercase-first bug produced, and the table must never grow an
+        // entry that makes that bug invisible again.
+        for lowercased_arrow in ["arrowleft", "arrowright", "arrowup", "arrowdown"] {
+            assert_eq!(
+                Direction::from_key(lowercased_arrow),
+                None,
+                "{lowercased_arrow}"
+            );
         }
         for not_a_move in ["U", "N", "Shift", "Enter", "A", ""] {
             // Uppercase arrives lowercased by the UI layer, but the domain is

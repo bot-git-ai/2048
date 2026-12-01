@@ -404,23 +404,26 @@ fn bind(document: &Document, app: &Shared) {
         }
         let key = event.key();
         let lowered = key.to_ascii_lowercase();
-        match lowered.as_str() {
-            "u" => {
-                event.prevent_default();
-                state.borrow_mut().undo();
-            }
-            "n" => {
-                event.prevent_default();
-                state.borrow_mut().new_game();
-            }
-            _ => {
-                // Case matters for nothing else, and the domain's table is
-                // lowercase; a shifted WASD key still plays.
-                if let Some(direction) = Direction::from_key(&lowered) {
-                    event.prevent_default();
-                    state.borrow_mut().play(direction);
-                }
-            }
+        // The u/n shortcuts match the lowercased key, so a held Shift does
+        // not take the move; the direction table is tried with the key *as
+        // it arrived* first — `ArrowLeft` lowercased is `arrowleft`, which
+        // matches nothing, and arrows were dead (2026-12-01, found by
+        // playing the installed app) — then lowercased, so a shifted WASD
+        // key still plays.
+        if key == "u" || lowered == "u" {
+            event.prevent_default();
+            state.borrow_mut().undo();
+            return;
+        }
+        if key == "n" || lowered == "n" {
+            event.prevent_default();
+            state.borrow_mut().new_game();
+            return;
+        }
+        if let Some(direction) = Direction::from_key(&key).or_else(|| Direction::from_key(&lowered))
+        {
+            event.prevent_default();
+            state.borrow_mut().play(direction);
         }
     });
     bind_to_window(&keydown);
