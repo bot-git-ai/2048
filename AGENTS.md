@@ -5,8 +5,14 @@ small static PWAs this host serves beside `minesweeper` and the rest. The
 template's contract lives in `INSTRUCTIONS.md`, kept as-is; this file records
 the decisions taken on top of it. AGPL-3.0-only, see `LICENSE`.
 
-This is a standalone private repository; the GitHub remote the fork/upstream
-mechanics expect is wired separately from this file's knowledge.
+This is a standalone private repository. The GitHub remote the fork/upstream
+mechanics expect is wired: `origin` = `bot-git-ai/game2048` (private fork),
+`upstream` = `wdomitrz/2048` (the user's public repo, LICENSE-only — the app
+predates it, so the histories were connected by a content-empty merge of
+upstream's root, not by forking). Nothing pushes to `upstream`; releases
+publish to `origin/master` only, and a fork→upstream PR (`bot-git-ai:master`
+→ `wdomitrz:master`) is possible whenever wanted — merge, never squash, or
+the lineage merge would re-show on every later PR.
 
 ## Where the rules live
 
